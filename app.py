@@ -530,9 +530,9 @@ if st.session_state.get('run_simulation', False):
     with st.spinner('Executando simulação...'):
         # Cenários de GWP
         gwps = {
-            "Otimista (GWP-20)": (79.7, 273),
-            "Realista (GWP-100)": (27.0, 273),
-            "Pessimista (GWP-500)": (7.2, 130)
+            "Impacto Maior (GWP-20)": (79.7, 273),
+            "Impacto Moderado (GWP-100)": (27.0, 273),
+            "Impacto Menor (GWP-500)": (7.2, 130)
         }
 
         # Resultados determinísticos para cada GWP
@@ -542,15 +542,15 @@ if st.session_state.get('run_simulation', False):
                 gwp_ch4, gwp_n2o, residuos_kg_dia, k_ano, T, DOC, umidade, anos_simulacao
             )
 
-        # Resultados do cenário Otimista (GWP-20) para gráficos e tabelas principais
-        results = results_all["Otimista (GWP-20)"]
+        # Resultados do cenário Impacto Maior (GWP-20) para gráficos e tabelas principais
+        results = results_all["Impacto Maior (GWP-20)"]
 
         # --- Geração de dados diários para gráficos (apenas GWP-20) ---
         dias = anos_simulacao * 365
         datas = pd.date_range(start=datetime.now(), periods=dias, freq='D')
 
         calc_g20 = GHGEmissionCalculator()
-        calc_g20.GWP_CH4_20, calc_g20.GWP_N2O_20 = gwps["Otimista (GWP-20)"]
+        calc_g20.GWP_CH4_20, calc_g20.GWP_N2O_20 = gwps["Impacto Maior (GWP-20)"]
         ch4_aterro_dia, n2o_aterro_dia = calc_g20.calculate_landfill_emissions(
             residuos_kg_dia, k_ano, T, DOC, umidade, anos_simulacao,
             phi=0.85, capture_fraction=0.0
@@ -635,7 +635,7 @@ if st.session_state.get('run_simulation', False):
             "Média anual (tCO₂eq/ano)": lambda x: formatar_br(x)
         }))
 
-        # Valores financeiros (cenário otimista)
+        # Valores financeiros (cenário Impacto Maior)
         total_evitado_vermi = results['vermicomposting']['avoided_co2eq_t']
         total_evitado_compost = results['composting']['avoided_co2eq_t']
         preco_carbono = st.session_state.preco_carbono
@@ -648,7 +648,7 @@ if st.session_state.get('run_simulation', False):
         valor_vermi_brl = calcular_valor_creditos(total_evitado_vermi, preco_carbono, "R$", taxa_cambio)
         valor_compost_brl = calcular_valor_creditos(total_evitado_compost, preco_carbono, "R$", taxa_cambio)
 
-        st.subheader("💰 Valor Financeiro das Emissões Evitadas (Cenário Otimista)")
+        st.subheader("💰 Valor Financeiro das Emissões Evitadas (Cenário Impacto Maior)")
         col1, col2, col3 = st.columns(3)
         with col1:
             st.metric("Preço Carbono (Euro)", f"{moeda} {formatar_br(preco_carbono)}/tCO₂eq",
@@ -682,7 +682,7 @@ if st.session_state.get('run_simulation', False):
             """)
 
         # Resumo emissões evitadas
-        st.subheader("📊 Resumo das Emissões Evitadas (Cenário Otimista)")
+        st.subheader("📊 Resumo das Emissões Evitadas (Cenário Impacto Maior)")
         media_anual_vermi = total_evitado_vermi / anos_simulacao
         media_anual_compost = total_evitado_compost / anos_simulacao
         col1, col2 = st.columns(2)
@@ -698,7 +698,7 @@ if st.session_state.get('run_simulation', False):
             st.metric("Média anual", f"{formatar_br(media_anual_compost)} tCO₂eq/ano")
 
         # Gráfico de barras: comparação anual
-        st.subheader("📊 Comparação Anual das Emissões Evitadas (Cenário Otimista)")
+        st.subheader("📊 Comparação Anual das Emissões Evitadas (Cenário Impacto Maior)")
         df_evitadas_anual = pd.DataFrame({
             'Year': df_anual_revisado['Year'],
             'Vermicompostagem': df_anual_revisado['Emission reductions (t CO₂eq)'],
@@ -730,7 +730,7 @@ if st.session_state.get('run_simulation', False):
         plt.close(fig)
 
         # Gráfico de redução acumulada
-        st.subheader("📉 Redução de Emissões Acumulada (Cenário Otimista)")
+        st.subheader("📉 Redução de Emissões Acumulada (Cenário Impacto Maior)")
         fig, ax = plt.subplots(figsize=(10, 6))
         ax.plot(df['Data'], df['Total_Aterro_tCO2eq_acum'], 'r-',
                 label='Cenário Base (Aterro Sanitário)', linewidth=2)
@@ -759,7 +759,7 @@ if st.session_state.get('run_simulation', False):
             'bounds': [[0.06, 0.40], [20.0, 40.0], [0.10, 0.25]]
         }
         param_values = sample(problem, n_samples, seed=50)
-        gwp20_ch4, gwp20_n2o = gwps["Otimista (GWP-20)"]
+        gwp20_ch4, gwp20_n2o = gwps["Impacto Maior (GWP-20)"]
 
         # Paralelismo com n_jobs=1 para compatibilidade total com Streamlit Cloud
         results_vermi = Parallel(n_jobs=1)(
@@ -885,7 +885,7 @@ if st.session_state.get('run_simulation', False):
 
         # --- ANÁLISE ESTATÍSTICA (Vermi vs Compost, GWP-20) ---
         st.subheader("📊 Análise Estatística de Comparação (Vermicompostagem vs Compostagem)")
-        gwp_alvo = "Otimista (GWP-20)"
+        gwp_alvo = "Impacto Maior (GWP-20)"
         vermi_arr = mc_results[gwp_alvo]['vermicomposting']
         compost_arr = mc_results[gwp_alvo]['composting']
         diff = vermi_arr - compost_arr
@@ -918,14 +918,14 @@ if st.session_state.get('run_simulation', False):
         }))
 
         # Tabelas anuais formatadas
-        st.subheader("📋 Resultados Anuais - Vermicompostagem (Cenário Otimista)")
+        st.subheader("📋 Resultados Anuais - Vermicompostagem (Cenário Impacto Maior)")
         df_anual_formatado = df_anual_revisado.copy()
         for col in df_anual_formatado.columns:
             if col != 'Year':
                 df_anual_formatado[col] = df_anual_formatado[col].apply(formatar_br)
         st.dataframe(df_anual_formatado)
 
-        st.subheader("📋 Resultados Anuais - Compostagem (Cenário Otimista)")
+        st.subheader("📋 Resultados Anuais - Compostagem (Cenário Impacto Maior)")
         df_comp_formatado = df_comp_anual_revisado.copy()
         for col in df_comp_formatado.columns:
             if col != 'Year':
@@ -956,9 +956,9 @@ st.markdown("""
 - Fatores de emissões: Yang et al. (2017)
 
 **Cenários de Potencial de Aquecimento Global (GWP):**
-- **Otimista (GWP-20):** CH₄ = 79,7; N₂O = 273 (Forster et al., 2021)
-- **Realista (GWP-100):** CH₄ = 27,0; N₂O = 273 (Forster et al., 2021)
-- **Pessimista (GWP-500):** CH₄ = 7,2; N₂O = 130 (Forster et al., 2021)
+- **Impacto Maior (GWP-20):** CH₄ = 79,7; N₂O = 273 (Forster et al., 2021)
+- **Impacto Moderado (GWP-100):** CH₄ = 27,0; N₂O = 273 (Forster et al., 2021)
+- **Impacto Menor (GWP-500):** CH₄ = 7,2; N₂O = 130 (Forster et al., 2021)
 
 **⚠️ Nota de Reprodutibilidade:**
 - Todas as análises usam seed fixo (50) para garantir resultados reprodutíveis.
